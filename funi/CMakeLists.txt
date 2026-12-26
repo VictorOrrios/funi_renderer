@@ -19,6 +19,7 @@ target_link_libraries(funi
         glad
         glm::glm
         assimp
+        spdlog
 )
 
 target_compile_features(funi PUBLIC cxx_std_11)

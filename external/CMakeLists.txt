@@ -39,3 +39,6 @@ set(ASSIMP_BUILD_ALL_IMPORTERS_BY_DEFAULT ON CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_ALL_EXPORTERS_BY_DEFAULT OFF CACHE BOOL "" FORCE)
 
 add_subdirectory(assimp)
+
+# SPDLOG  =======================================
+add_subdirectory(spdlog)

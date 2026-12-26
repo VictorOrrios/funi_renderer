@@ -1,5 +1,5 @@
 #include <random>
-#include <funi/utils/UUID.hpp>
+#include <funi/core/UUID.hpp>
 
 static std::random_device s_randomDevice;
 static std::mt19937_64 s_engine(s_randomDevice());

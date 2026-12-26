@@ -25,11 +25,4 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY
 
 add_subdirectory(external)
 add_subdirectory(funi)
-
-add_executable(${PROJECT_NAME}
-    main.cpp
-)
-
-target_link_libraries(${PROJECT_NAME}
-    PRIVATE funi
-)
+add_subdirectory(sandbox)
