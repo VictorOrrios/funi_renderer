@@ -43,7 +43,8 @@ public:
 
   // Binding ----------------
   void bind() const { glBindBuffer(m_target, m_handle); }
-  static void unbind(GLenum target) { glBindBuffer(target, 0); }
+
+  void unbind() const { glBindBuffer(m_target, 0); }
 
   // Getters ----------------
   GLuint getNativeHandle() const { return m_handle; }
