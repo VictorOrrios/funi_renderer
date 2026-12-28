@@ -43,7 +43,6 @@ public:
 
   // Binding ----------------
   void bind() const { glBindBuffer(m_target, m_handle); }
-
   void unbind() const { glBindBuffer(m_target, 0); }
 
   // Getters ----------------
