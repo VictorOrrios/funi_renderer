@@ -220,6 +220,7 @@ for mesh in active meshes{
     VERTEX
         in vec3 inPos;
         in vec3 inNormal;
+        in vec3 inTangent;
         in vec2 inTexCoord;
         in mat4 inModelMat;
         in mat4 inNormalMat;
