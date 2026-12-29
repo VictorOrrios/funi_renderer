@@ -15,7 +15,7 @@
 class RasterPipeline : public Pipeline {
 public:
   // Lifetime ----------------
-  RasterPipeline(const char *vname, const char *fname)
+  RasterPipeline(const char *vname, const char *fname, const std::vector<VertexAttribute> &vertexLayout)
       : m_vName(vname ? vname : ""), m_fName(fname ? fname : "") {
 
     m_handle = glCreateProgram();
@@ -25,7 +25,7 @@ public:
       destroy();
     }
 
-    if (!ValidateVertexLayout(m_handle, VERTEX_LAYOUT)) {
+    if (!ValidateVertexLayout(m_handle, vertexLayout)) {
       LOGE("Vertex layout validation failed");
       destroy();
     }

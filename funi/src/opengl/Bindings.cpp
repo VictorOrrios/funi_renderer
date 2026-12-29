@@ -1,4 +1,5 @@
 #include <funi/opengl/Bindings.hpp>
+#include <algorithm>
 
 bool ValidateVertexLayout(GLuint program,
                           const std::vector<VertexAttribute> &layout) {

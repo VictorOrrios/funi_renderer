@@ -1,6 +1,5 @@
 #pragma once
 
-#include <algorithm>
 #include <cstdint>
 #include <funi/core/Logger.hpp>
 #include <glad/gl.h>
