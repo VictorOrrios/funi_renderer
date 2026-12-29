@@ -6,7 +6,8 @@ void Logger::init() {
   spdlog::set_pattern("[%^%L%$] %v");
 
 #ifdef NDEBUG
-  spdlog::set_level(spdlog::level::info);
+// TODO: Change this before *actual* release
+  spdlog::set_level(spdlog::level::debug);
 #else
   spdlog::set_level(spdlog::level::debug);
 #endif

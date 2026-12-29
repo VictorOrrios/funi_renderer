@@ -1,0 +1,108 @@
+#pragma once
+
+#include "funi/opengl/Cubemap.hpp"
+#include "funi/opengl/Texture.hpp"
+#include <funi/core/Handle.hpp>
+#include <funi/core/SlotMap.hpp>
+#include <funi/core/UUID.hpp>
+#include <funi/renderer/ResourceManager.hpp>
+#include <vector>
+
+enum BRDF_TYPE : uint8_t {
+  BRDF_NONE = 0,
+  BRDF_PHONG,
+  BRDF_PBR,
+};
+
+struct AABB {
+  glm::vec3 min;
+  glm::vec3 max;
+};
+
+struct Mesh {
+  UUID id;
+  std::string name;
+  std::string path;
+  Handle<VAO> vao;
+  uint numVertex;
+  uint numFaces;
+  AABB aabb;
+  uint numVertexPerFace = 3;
+  uint vertexOffset = 0;
+  uint facesOffset = 0;
+};
+
+struct Image {
+  UUID id;
+  std::string name;
+  std::string path;
+  Handle<Texture> texture;
+};
+
+struct EnvMap {
+  UUID id;
+  std::string name;
+  std::string path;
+  Handle<Cubemap> cubemap;
+};
+
+struct Material {
+  UUID id;
+  std::string name;
+  BRDF_TYPE shading = BRDF_TYPE::BRDF_NONE;
+  glm::vec3 albedo = {1, 1, 1};
+  glm::vec3 emission = {0, 0, 0};
+  float roughness = 1.0f;
+  float metalness = 0.0f;
+  float emissionIntensity = 0.0f;
+  Handle<Image> albedoTx;
+  Handle<Image> normalTx;
+  Handle<Image> roughnessTx;
+  Handle<Image> metalnessTx;
+  Handle<Image> emissionTx;
+};
+
+class AssetManager {
+public:
+  AssetManager(ResourceManager *resourceManager)
+      : m_resources(resourceManager) {}
+  ~AssetManager() { destroy(); }
+
+  void destroy();
+
+  template <typename T> T &get(Handle<T> ref) {
+    if constexpr (std::is_same_v<T, Mesh>)
+      return m_meshes.get(ref);
+    else if constexpr (std::is_same_v<T, Image>)
+      return m_images.get(ref);
+    else if constexpr (std::is_same_v<T, EnvMap>)
+      return m_envmaps.get(ref);
+    else if constexpr (std::is_same_v<T, Material>)
+      return m_materials.get(ref);
+    else {
+      LOGE("Asset type unrecognized")
+      return nullptr;
+    }
+  }
+
+  template <typename T> const T &get(Handle<T> ref) const{
+    return get(ref);
+  }
+
+  bool loadMesh(std::string path, std::vector<Handle<Mesh>> &meshes,
+                std::vector<Handle<Material>> &materials);
+
+  Handle<Image> loadImage(std::string path);
+
+  Handle<EnvMap> loadEnvMap(std::string path);
+
+  Handle<Material> createMaterial();
+
+private:
+  SlotMap<Mesh> m_meshes;
+  SlotMap<Image> m_images;
+  SlotMap<EnvMap> m_envmaps;
+  SlotMap<Material> m_materials;
+
+  ResourceManager *m_resources;
+};

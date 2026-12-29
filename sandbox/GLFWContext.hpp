@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <glad/gl.h>
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
@@ -13,7 +15,7 @@ private:
 public:
   ~GLFWContext() override { shutdown(); }
 
-  bool initialize(int width, int height, const std::string &title) override {
+  bool initialize(int width, int height, const std::string &title, GLADloadfunc& loadFunc) override {
 
     if (!glfwInit())
       return false;
@@ -44,6 +46,9 @@ public:
     }
 
     glfwMakeContextCurrent(window);
+    glfwSwapInterval(1);
+
+    loadFunc = glfwGetProcAddress;
 
     setInputCallbacks();
 

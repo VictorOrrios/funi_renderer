@@ -122,7 +122,7 @@ struct Image {
 enum BRDF_TYPE : uint8_t {
   BRDF_NONE = 0,
   BRDF_PHONG,
-  BRDF_COOK_TORRANCE,
+  BRDF_PBR,
 };
 
 struct Material {

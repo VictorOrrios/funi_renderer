@@ -1,14 +1,16 @@
 #pragma once
 
-#include "Handle.hpp"
 #include <cassert>
+#include <funi/core/Handle.hpp>
+#include <optional>
+#include <utility>
 #include <vector>
 
 template <typename T> class SlotMap {
 public:
   SlotMap() = default;
 
-  Handle<T> emplace() {
+  template <typename... Args> Handle<T> emplace(Args &&...args) {
     uint32_t index;
 
     if (!m_freeSlots.empty()) {
@@ -20,6 +22,7 @@ public:
     }
 
     Slot &slot = m_slots[index];
+    slot.object.emplace(std::forward<Args>(args)...);
     slot.occupied = true;
 
     return {index, slot.generation};
@@ -28,8 +31,10 @@ public:
   void destroy(Handle<T> handle) {
     if (m_slots.size() <= handle.index || !m_slots[handle.index].occupied)
       return;
-    m_slots[handle.index].occupied = false;
-    m_slots[handle.index].generation++;
+    Slot &slot = m_slots[handle.index];
+    slot.object.reset();
+    slot.occupied = false;
+    slot.generation++;
     m_freeSlots.push_back(handle.index);
   }
 
@@ -40,12 +45,12 @@ public:
 
   T &get(Handle<T> handle) {
     assert(valid(handle));
-    return m_slots[handle.index].object;
+    return *m_slots[handle.index].object;
   }
 
   const T &get(Handle<T> handle) const {
     assert(valid(handle));
-    return m_slots[handle.index].object;
+    return *m_slots[handle.index].object;
   }
 
   void clear() {
@@ -58,20 +63,17 @@ public:
   template <typename Func> void forEach(Func &&func) {
     for (Slot &slot : m_slots) {
       if (slot.occupied)
-        func(slot.object);
+        func(*slot.object);
     }
   }
 
 private:
   struct Slot {
-    T object{};
-
+    std::optional<T> object;
     uint32_t generation = 0;
-
     bool occupied = false;
   };
 
-private:
   std::vector<Slot> m_slots;
   std::vector<uint32_t> m_freeSlots;
 };

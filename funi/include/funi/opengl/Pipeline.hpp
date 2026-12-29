@@ -15,7 +15,7 @@
 class Pipeline {
 public:
   // Lifetime ----------------
-  Pipeline();
+  Pipeline(){}
 
   virtual ~Pipeline() { destroy(); }
 

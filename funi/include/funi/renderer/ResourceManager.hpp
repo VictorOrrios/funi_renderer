@@ -12,22 +12,39 @@
 
 class ResourceManager {
 public:
-  ResourceManager();
+  ResourceManager() {}
   ~ResourceManager() { destroy(); }
 
   void destroy();
 
-  template <typename T> T &get(Handle<T> ref);
+  template <typename T> T &get(Handle<T> ref) {
+    if constexpr (std::is_same_v<T, Buffer>)
+      return m_buffers.get(ref);
+    else if constexpr (std::is_same_v<T, Cubemap>)
+      return m_cubemaps.get(ref);
+    else if constexpr (std::is_same_v<T, Texture>)
+      return m_textures.get(ref);
+    else if constexpr (std::is_same_v<T, VAO>)
+      return m_VAOs.get(ref);
+    else if constexpr (std::is_same_v<T, ComputePipeline>)
+      return m_computes.get(ref);
+    else if constexpr (std::is_same_v<T, RasterPipeline>)
+      return m_rasters.get(ref);
+    else {
+      LOGE("Resource type unrecognized")
+      return nullptr;
+    }
+  }
 
   Handle<Buffer> createBuffer(GLenum target, GLenum usage = GL_DYNAMIC_DRAW,
-                           GLbitfield storageFlags = 0);
+                              GLbitfield storageFlags = 0);
   Handle<Cubemap> createCubemap(const CubemapDesc &desc);
   Handle<Texture> createTexture(const TextureDesc &desc);
   Handle<VAO> createVAO();
   Handle<ComputePipeline> createComputePipeline(const char *shaderName);
   Handle<RasterPipeline>
   createRasterPipeline(const char *vname, const char *fname,
-                    const std::vector<VertexAttribute> &vertexLayout);
+                       const std::vector<VertexAttribute> &vertexLayout);
 
 private:
   SlotMap<Buffer> m_buffers;

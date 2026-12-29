@@ -1,5 +1,6 @@
 #pragma once
 
+#include <glad/gl.h>
 #include <string>
 
 class WindowContext {
@@ -7,7 +8,7 @@ public:
     virtual ~WindowContext() = default;
 
     virtual bool initialize(int width, int height,
-                            const std::string& title) = 0;
+                            const std::string& title, GLADloadfunc& loadFunc) = 0;
 
     virtual void shutdown() = 0;
 

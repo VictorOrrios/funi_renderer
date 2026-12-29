@@ -22,7 +22,8 @@ void VAO::loadVertexAttribute(GLuint index, GLint componentCount,
                               GLsizei stride, size_t offset, bool normalized) {
   if (!m_vao || componentCount < 1 || componentCount > 4 || dataSize == 0 ||
       !data) {
-    LOGE("Invalid vertex attribute");
+    LOGE("Invalid vertex attribute. componentCount: {}, dataSize: {}",
+         componentCount, dataSize);
     return;
   }
 
