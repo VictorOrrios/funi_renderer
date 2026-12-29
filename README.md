@@ -21,13 +21,13 @@ git submodule update --init --recursive
 **Debug:**
 ```bash
 cmake --preset debug
-cmake --build --preset debug
+cmake --build build --j
 ```
 
 **Release:**
 ```bash
 cmake --preset release
-cmake --build --preset release
+cmake --build build -j
 ```
 
 ### 3. Run

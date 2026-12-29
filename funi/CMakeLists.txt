@@ -20,6 +20,7 @@ target_link_libraries(funi
         glm::glm
         assimp
         spdlog
+        stb_image
 )
 
 target_compile_features(funi PUBLIC cxx_std_11)
