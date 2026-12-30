@@ -14,7 +14,6 @@ struct TextureDesc {
   uint32_t width = 0;
   uint32_t height = 0;
   uint32_t layers = 1;
-  uint32_t mipLevels = 1;
 };
 
 class Texture {
@@ -58,7 +57,7 @@ public:
 
   // Operations ----------------
   bool allocate();
-  bool upload(const void *data, GLenum type, uint32_t level = 0);
+  bool upload(const void *data, GLenum type);
   bool generateMipMaps();
 
   // Binding ----------------
@@ -76,12 +75,14 @@ private:
   // Internal Lifetime ----------------
   void moveFrom(Texture &&other) noexcept {
     m_handle = std::exchange(other.m_handle, 0);
+    m_gpuPtr = std::exchange(other.m_gpuPtr, 0);
     m_desc = other.m_desc;
     m_allocated = std::exchange(other.m_allocated, false);
   }
 
 private:
   GLuint m_handle = 0;
+  GLuint64 m_gpuPtr = 0;
   TextureDesc m_desc{};
   bool m_allocated = false;
 };

@@ -20,7 +20,7 @@ int main() {
 
   ResourceManager rm;
   AssetManager am(&rm);
-  std::string path = "assets/utah_teapot.obj";
+  std::string path = "assets/CoffeeCart_01_1k/CoffeeCart_01_1k.gltf";
   std::vector<Handle<Mesh>> meshes;
   std::vector<Handle<Material>> materials;
   am.loadMesh(path,meshes,materials);

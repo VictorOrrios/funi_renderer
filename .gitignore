@@ -81,3 +81,6 @@ Testing/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Assets
+assets/

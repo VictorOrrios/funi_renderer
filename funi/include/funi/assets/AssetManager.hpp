@@ -1,11 +1,13 @@
 #pragma once
 
-#include "funi/opengl/Cubemap.hpp"
-#include "funi/opengl/Texture.hpp"
+#include <funi/opengl/Cubemap.hpp>
+#include <funi/opengl/Texture.hpp>
 #include <funi/core/Handle.hpp>
 #include <funi/core/SlotMap.hpp>
 #include <funi/core/UUID.hpp>
 #include <funi/renderer/ResourceManager.hpp>
+
+#include <stb_image.h>
 #include <vector>
 
 enum BRDF_TYPE : uint8_t {
@@ -32,10 +34,22 @@ struct Mesh {
   uint facesOffset = 0;
 };
 
+enum ImageType: uint8_t {
+    IMAGE_ALBEDO = 0,
+    IMAGE_NORMAL,
+    IMAGE_ROUGHNESS,
+    IMAGE_METALNESS,
+    IMAGE_AO,
+    IMAGE_EMISSION,
+    IMAGE_ARM,
+    IMAGE_GENERIC_RGBA8,
+};
+
 struct Image {
   UUID id;
   std::string name;
   std::string path;
+  ImageType type;
   Handle<Texture> texture;
 };
 
@@ -57,6 +71,7 @@ struct Material {
   float emissionIntensity = 0.0f;
   Handle<Image> albedoTx;
   Handle<Image> normalTx;
+  Handle<Image> aoTx;
   Handle<Image> roughnessTx;
   Handle<Image> metalnessTx;
   Handle<Image> emissionTx;
@@ -85,14 +100,12 @@ public:
     }
   }
 
-  template <typename T> const T &get(Handle<T> ref) const{
-    return get(ref);
-  }
+  template <typename T> const T &get(Handle<T> ref) const { return get(ref); }
 
   bool loadMesh(std::string path, std::vector<Handle<Mesh>> &meshes,
                 std::vector<Handle<Material>> &materials);
 
-  Handle<Image> loadImage(std::string path);
+  Handle<Image> loadImage(std::string path, ImageType type);
 
   Handle<EnvMap> loadEnvMap(std::string path);
 
