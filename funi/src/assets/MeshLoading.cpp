@@ -131,10 +131,11 @@ bool AssetManager::loadMesh(std::string modelPath,
     bool hasMetalness = tryGetTexture(aiTextureType_METALNESS, metalnessPath);
     bool hasAO = tryGetTexture(aiTextureType_AMBIENT_OCCLUSION, metalnessPath);
 
-    bool isARM = (hasRoughness && !hasMetalness) ||
-                 (hasRoughness && roughnessPath == metalnessPath);
+    bool isARM =
+        hasRoughness && (!hasMetalness || roughnessPath == metalnessPath);
 
     if (isARM) {
+      LOGD("ARM texture detected")
       auto armHandle =
           getHandle(resolvePath(roughnessPath), ImageType::IMAGE_ARM);
       materialAsset.roughnessTx = armHandle;

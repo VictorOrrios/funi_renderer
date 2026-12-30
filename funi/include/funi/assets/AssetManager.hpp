@@ -1,5 +1,6 @@
 #pragma once
 
+#include <funi/core/AABB.hpp>
 #include <funi/opengl/Cubemap.hpp>
 #include <funi/opengl/Texture.hpp>
 #include <funi/core/Handle.hpp>
@@ -14,11 +15,6 @@ enum BRDF_TYPE : uint8_t {
   BRDF_NONE = 0,
   BRDF_PHONG,
   BRDF_PBR,
-};
-
-struct AABB {
-  glm::vec3 min;
-  glm::vec3 max;
 };
 
 struct Mesh {

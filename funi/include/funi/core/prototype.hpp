@@ -69,10 +69,13 @@ struct LightComponent {
 
 struct Node {
   NODE_TYPE type;
+  std::string name;
   Transform transform;
   ComponentHandle data;
   NodeID parent;
-  vector<NodeID> children;
+  NodeID nextSibling;
+  NodeID prevSibling;
+  NodeID firstChild;
   bool enabled = true;
 };
 
