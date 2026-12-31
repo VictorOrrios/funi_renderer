@@ -1,14 +1,41 @@
+#include <funi/renderer/shaderio.hpp>
 #include <funi/scene/SceneGraph.hpp>
 
-SceneGraph::SceneGraph(AssetManager *aManager) : m_assetManager(aManager) {
+SceneGraph::SceneGraph(AssetManager *aManager)
+    : m_assetManager(aManager),
+      m_modelMat(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT),
+      m_aabbs(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT),
+      m_objectInfo(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT),
+      m_lightInfo(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT) {
+
   Node root = {
       .type = NODE_TYPE::EMPTY, .name = "Scene root", .enabled = false};
   m_root = m_scene.emplace(root);
+
+  m_modelMat.allocate(SIZE_MODEL_MAT * (MAX_SCENE_OBJECTS + MAX_SCENE_LIGHTS));
+  m_aabbs.allocate(SIZE_AABB * MAX_SCENE_OBJECTS);
+  m_objectInfo.allocate(SIZE_OBJECT * MAX_SCENE_OBJECTS);
+  m_lightInfo.allocate(SIZE_LIGHT * MAX_SCENE_LIGHTS);
 }
 
 SceneGraph::~SceneGraph() { destroy(); }
 
-void SceneGraph::destroy() {}
+void SceneGraph::destroy() {
+  m_scene.clear();
+  m_meshComponent.clear();
+  m_lightComponent.clear();
+  m_root = {};
+
+  m_dirtyNodes.clear();
+  m_dirty = true;
+
+  m_modelMat.destroy();
+  m_aabbs.destroy();
+  m_objectInfo.destroy();
+  m_lightInfo.destroy();
+
+  m_assetManager = nullptr;
+}
 
 NodeID SceneGraph::addChild(const NodeID parent, NODE_TYPE type) {
   Node &pNode = m_scene.get(parent);
@@ -128,10 +155,12 @@ void SceneGraph::moveNode(const NodeID node, const NodeID newParent,
   setDirty(node);
 }
 
-void SceneGraph::updateTransform(const NodeID node) {
+void SceneGraph::updateNodeTransform(const NodeID node) {
   updateLocalMat(node);
   updateWorldMat(node);
 }
+
+void SceneGraph::updateNodeData(const NodeID node) { setDirty(node); }
 
 Node &SceneGraph::get(const NodeID node) { return m_scene.get(node); }
 
@@ -229,6 +258,7 @@ bool SceneGraph::isDescendant(NodeID node, NodeID potentialAncestor) const {
 }
 
 void SceneGraph::setDirty(NodeID node) {
-  m_dirtyIndices.insert(node.index);
+  m_dirtyNodes.insert(node.index);
+  const auto &n = get(node);
   m_dirty = true;
 }

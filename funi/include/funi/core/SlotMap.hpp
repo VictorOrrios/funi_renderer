@@ -8,6 +8,13 @@
 
 template <typename T> class SlotMap {
 public:
+  struct Slot {
+    std::optional<T> object;
+    uint32_t generation = 0;
+    bool occupied = false;
+  };
+
+public:
   SlotMap() = default;
 
   template <typename... Args> Handle<T> emplace(Args &&...args) {
@@ -43,6 +50,11 @@ public:
            m_slots[handle.index].generation == handle.generation;
   }
 
+  const Slot &getSlot(const uint32_t index) const {
+    assert(index < m_slots.size());
+    return m_slots[index];
+  }
+
   T &get(const Handle<T> handle) {
     assert(valid(handle));
     return *m_slots[handle.index].object;
@@ -68,12 +80,6 @@ public:
   }
 
 private:
-  struct Slot {
-    std::optional<T> object;
-    uint32_t generation = 0;
-    bool occupied = false;
-  };
-
   std::vector<Slot> m_slots;
   std::vector<uint32_t> m_freeSlots;
 };

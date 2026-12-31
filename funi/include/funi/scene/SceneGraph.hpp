@@ -3,6 +3,7 @@
 #include <funi/assets/AssetManager.hpp>
 #include <funi/core/AABB.hpp>
 #include <funi/core/Handle.hpp>
+#include <funi/opengl/Buffer.hpp>
 
 #include <glm/fwd.hpp>
 #include <glm/glm.hpp>
@@ -44,7 +45,7 @@ struct MeshComponent {
 struct LightComponent {
   LIGHT_TYPE type = LIGHT_TYPE::POINT;
   glm::vec3 color = {1, 1, 1};
-  float power = 1.0;
+  float instensity = 1.0;
   float attenuation = 1.0;
 };
 
@@ -83,7 +84,11 @@ public:
   void removeNode(const NodeID node);
   void moveNode(const NodeID node, const NodeID newParent,
                 const NodeID prevSibling);
-  void updateTransform(const NodeID node);
+
+  void updateNodeTransform(const NodeID node);
+  void updateNodeData(const NodeID node);
+
+  bool updateBuffers();
 
   Node &get(const NodeID node);
   const Node &get(const NodeID node) const;
@@ -106,12 +111,13 @@ private:
   void setDirty(NodeID node);
 
 private:
-  AssetManager *m_assetManager;
   SlotMap<Node> m_scene;
   SlotMap<MeshComponent> m_meshComponent;
   SlotMap<LightComponent> m_lightComponent;
   NodeID m_root;
-  NodeID m_selected;
-  std::set<uint32_t> m_dirtyIndices;
+
+  std::set<uint32_t> m_dirtyNodes;
   bool m_dirty = true;
+
+  AssetManager *m_assetManager;
 };
