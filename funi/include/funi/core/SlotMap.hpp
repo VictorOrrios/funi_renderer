@@ -38,17 +38,17 @@ public:
     m_freeSlots.push_back(handle.index);
   }
 
-  bool valid(Handle<T> handle) const {
+  bool valid(const Handle<T> handle) const {
     return handle.index < m_slots.size() && m_slots[handle.index].occupied &&
            m_slots[handle.index].generation == handle.generation;
   }
 
-  T &get(Handle<T> handle) {
+  T &get(const Handle<T> handle) {
     assert(valid(handle));
     return *m_slots[handle.index].object;
   }
 
-  const T &get(Handle<T> handle) const {
+  const T &get(const Handle<T> handle) const {
     assert(valid(handle));
     return *m_slots[handle.index].object;
   }

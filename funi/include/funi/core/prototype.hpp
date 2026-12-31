@@ -21,16 +21,16 @@ using MaterialID = Handle<Material>;
 using NodeID = Handle<Node>;
 using ImageID = Handle<Image>;
 
-enum NODE_TYPE : uint8_t {
-  NODE_EMPTY = 0,
-  NODE_OBJECT,
-  NODE_LIGHT,
+enum class NODE_TYPE : uint8_t {
+  EMPTY = 0,
+  OBJECT,
+  LIGHT,
 };
 
-enum LIGHT_TYPE : uint8_t {
-  LIGHT_POINT = 0,
-  LIGHT_DIRECTIONAL,
-  LIGHT_SPOT,
+enum class LIGHT_TYPE : uint8_t {
+  POINT = 0,
+  DIRECTIONAL,
+  SPOT,
 };
 
 struct AABB {

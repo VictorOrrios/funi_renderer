@@ -10,6 +10,10 @@ template <typename T> struct Handle {
     return h.index == index && h.generation == generation;
   };
 
+  bool operator!=(const Handle &h) const {
+    return h.index != index || h.generation != generation;
+  };
+
   bool valid() const { return index != InvalidIndex; }
 
   static constexpr uint32_t InvalidIndex = UINT32_MAX;
