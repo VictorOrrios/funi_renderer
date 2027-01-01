@@ -107,6 +107,9 @@ public:
 
   Handle<Material> createMaterial();
 
+  Handle<Mesh> getDefaultMesh();
+  Handle<Material> getDefaultMaterial();
+
 private:
   SlotMap<Mesh> m_meshes;
   SlotMap<Image> m_images;

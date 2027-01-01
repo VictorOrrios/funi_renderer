@@ -1,21 +1,18 @@
+#include "funi/core/AABB.hpp"
 #include <funi/renderer/shaderio.hpp>
 #include <funi/scene/SceneGraph.hpp>
 
 SceneGraph::SceneGraph(AssetManager *aManager)
     : m_assetManager(aManager),
-      m_modelMat(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT),
-      m_aabbs(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT),
-      m_objectInfo(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT),
-      m_lightInfo(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT) {
+      m_instances(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT),
+      m_lights(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT) {
 
   Node root = {
       .type = NODE_TYPE::EMPTY, .name = "Scene root", .enabled = false};
   m_root = m_scene.emplace(root);
 
-  m_modelMat.allocate(SIZE_MODEL_MAT * (MAX_SCENE_OBJECTS + MAX_SCENE_LIGHTS));
-  m_aabbs.allocate(SIZE_AABB * MAX_SCENE_OBJECTS);
-  m_objectInfo.allocate(SIZE_OBJECT * MAX_SCENE_OBJECTS);
-  m_lightInfo.allocate(SIZE_LIGHT * MAX_SCENE_LIGHTS);
+  m_instances.allocate(sizeof(GPU_Instance) * MAX_SCENE_OBJECTS);
+  m_lights.allocate(sizeof(GPU_Light) * MAX_SCENE_LIGHTS);
 }
 
 SceneGraph::~SceneGraph() { destroy(); }
@@ -26,13 +23,11 @@ void SceneGraph::destroy() {
   m_lightComponent.clear();
   m_root = {};
 
-  m_dirtyNodes.clear();
-  m_dirty = true;
+  m_dirtyMeshComp.clear();
+  m_dirtyLightComp.clear();
 
-  m_modelMat.destroy();
-  m_aabbs.destroy();
-  m_objectInfo.destroy();
-  m_lightInfo.destroy();
+  m_instances.destroy();
+  m_lights.destroy();
 
   m_assetManager = nullptr;
 }
@@ -49,7 +44,7 @@ NodeID SceneGraph::addChild(const NodeID parent, NODE_TYPE type) {
     name = "Point light";
     break;
   case NODE_TYPE::OBJECT:
-    name = "Empty object";
+    name = "Object";
     break;
   }
 
@@ -61,6 +56,18 @@ NodeID SceneGraph::addChild(const NodeID parent, NODE_TYPE type) {
   auto ref = m_scene.emplace(node);
 
   pNode.firstChild = ref;
+
+  if (type == NODE_TYPE::OBJECT) {
+    MeshComponent mc = {.owner = ref,
+                        .mesh = m_assetManager->getDefaultMesh(),
+                        .material = m_assetManager->getDefaultMaterial()};
+    auto mRef = m_meshComponent.emplace(mc);
+    get(ref).data.mesh = mRef;
+  } else if (type == NODE_TYPE::LIGHT) {
+    LightComponent lc = {.owner = ref};
+    auto lRef = m_lightComponent.emplace(lc);
+    get(ref).data.light = lRef;
+  }
 
   if (valid(node.nextSibling))
     get(node.nextSibling).prevSibling = ref;
@@ -194,6 +201,13 @@ void SceneGraph::updateWorldMat(NodeID node) {
 
   n.transform.modelWorld = p.transform.modelWorld * n.transform.modelLocal;
 
+  if (n.type == NODE_TYPE::OBJECT) {
+    auto &mc = m_meshComponent.get(n.data.mesh);
+    auto &mesh = m_assetManager->get(mc.mesh);
+    mc.aabb = mesh.aabb;
+    mc.aabb.applyTransform(n.transform.modelWorld);
+  }
+
   setDirty(node);
 
   for (NodeID child = n.firstChild; valid(child);
@@ -203,7 +217,7 @@ void SceneGraph::updateWorldMat(NodeID node) {
 }
 
 bool SceneGraph::extractTRS(const glm::mat4 &matrix, glm::vec3 &position,
-                            glm::quat &rotation, float &scale) {
+                            glm::quat &rotation, float &scale) const {
   position = glm::vec3(matrix[3]);
 
   const glm::mat3 linear(matrix);
@@ -258,7 +272,10 @@ bool SceneGraph::isDescendant(NodeID node, NodeID potentialAncestor) const {
 }
 
 void SceneGraph::setDirty(NodeID node) {
-  m_dirtyNodes.insert(node.index);
   const auto &n = get(node);
-  m_dirty = true;
+  if (n.type == NODE_TYPE::OBJECT) {
+    m_dirtyMeshComp.insert(n.data.mesh.index);
+  } else {
+    m_dirtyLightComp.insert(n.data.light.index);
+  }
 }

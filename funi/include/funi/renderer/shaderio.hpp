@@ -13,11 +13,13 @@ struct alignas(16) GPU_Instance {
 
 // lightBuffer
 struct alignas(16) GPU_Light {
-  glm::vec4 position;  // xyz = pos, w = type
-  glm::vec4 direction; // xyz = dir, w = range
+  glm::vec4 position;  // xyz = pos
+  glm::vec4 direction; // xyz = dir
   glm::vec4 color;     // rgb = color, a = intensity
-  float attenuation;
   uint active;
+  uint type;
+  float range;
+  float attenuation;
 };
 
 struct alignas(16) GPU_MeshInfo {
@@ -40,10 +42,3 @@ struct alignas(16) DrawElementsIndirectCommand {
 #define MAX_SCENE_OBJECTS 2048
 #define MAX_SCENE_LIGHTS 2048
 #define MAX_MATERIALS 512
-
-#define SIZE_MODEL_MAT sizeof(glm::mat4)
-#define SIZE_ENABLED sizeof(bool)
-#define SIZE_OBJECT sizeof(GPU_Object)
-#define SIZE_AABB sizeof(GPU_AABB)
-#define SIZE_LIGHT sizeof(GPU_Light)
-#define SIZE_MATERIAL sizeof(GPU_Material)

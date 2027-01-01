@@ -4,6 +4,7 @@
 #include <funi/core/AABB.hpp>
 #include <funi/core/Handle.hpp>
 #include <funi/opengl/Buffer.hpp>
+#include <funi/renderer/shaderio.hpp>
 
 #include <glm/fwd.hpp>
 #include <glm/glm.hpp>
@@ -14,6 +15,9 @@
 #include <cstdint>
 #include <set>
 #include <string>
+
+struct Node;
+using NodeID = Handle<Node>;
 
 enum class NODE_TYPE : uint8_t {
   EMPTY = 0,
@@ -37,16 +41,19 @@ struct Transform {
 };
 
 struct MeshComponent {
+  NodeID owner;
   Handle<Mesh> mesh;
   Handle<Material> material;
   AABB aabb;
 };
 
 struct LightComponent {
+  NodeID owner;
   LIGHT_TYPE type = LIGHT_TYPE::POINT;
   glm::vec3 color = {1, 1, 1};
   float instensity = 1.0;
   float attenuation = 1.0;
+  float range = 1.0;
 };
 
 struct ComponentHandle {
@@ -57,9 +64,6 @@ struct ComponentHandle {
 
   ComponentHandle() : mesh{} {}
 };
-
-struct Node;
-using NodeID = Handle<Node>;
 
 struct Node {
   NODE_TYPE type;
@@ -104,11 +108,14 @@ public:
 private:
   void updateWorldMat(NodeID node);
   bool extractTRS(const glm::mat4 &matrix, glm::vec3 &position,
-                  glm::quat &rotation, float &scale);
+                  glm::quat &rotation, float &scale) const;
   void moveLocalTransform(NodeID node);
   void updateLocalMat(NodeID node);
   bool isDescendant(NodeID node, NodeID potentialAncestor) const;
   void setDirty(NodeID node);
+
+  GPU_Instance MeshComponentIdxToGPU(uint32_t idx) const;
+  GPU_Light LightComponentIdxToGPU(uint32_t idx) const;
 
 private:
   SlotMap<Node> m_scene;
@@ -116,8 +123,11 @@ private:
   SlotMap<LightComponent> m_lightComponent;
   NodeID m_root;
 
-  std::set<uint32_t> m_dirtyNodes;
-  bool m_dirty = true;
+  Buffer m_instances;
+  Buffer m_lights;
+
+  std::set<uint32_t> m_dirtyMeshComp;
+  std::set<uint32_t> m_dirtyLightComp;
 
   AssetManager *m_assetManager;
 };
