@@ -1,13 +1,17 @@
 #pragma once
 
+#include "funi/opengl/Buffer.hpp"
+#include "funi/renderer/shaderio.hpp"
+#include <cstdint>
 #include <funi/core/AABB.hpp>
-#include <funi/opengl/Cubemap.hpp>
-#include <funi/opengl/Texture.hpp>
 #include <funi/core/Handle.hpp>
 #include <funi/core/SlotMap.hpp>
 #include <funi/core/UUID.hpp>
+#include <funi/opengl/Cubemap.hpp>
+#include <funi/opengl/Texture.hpp>
 #include <funi/renderer/ResourceManager.hpp>
 
+#include <set>
 #include <stb_image.h>
 #include <vector>
 
@@ -30,15 +34,15 @@ struct Mesh {
   uint facesOffset = 0;
 };
 
-enum ImageType: uint8_t {
-    IMAGE_ALBEDO = 0,
-    IMAGE_NORMAL,
-    IMAGE_ROUGHNESS,
-    IMAGE_METALNESS,
-    IMAGE_AO,
-    IMAGE_EMISSION,
-    IMAGE_ARM,
-    IMAGE_GENERIC_RGBA8,
+enum ImageType : uint8_t {
+  IMAGE_ALBEDO = 0,
+  IMAGE_NORMAL,
+  IMAGE_ROUGHNESS,
+  IMAGE_METALNESS,
+  IMAGE_AO,
+  IMAGE_EMISSION,
+  IMAGE_ARM,
+  IMAGE_GENERIC_RGBA8,
 };
 
 struct Image {
@@ -75,8 +79,7 @@ struct Material {
 
 class AssetManager {
 public:
-  AssetManager(ResourceManager *resourceManager)
-      : m_resources(resourceManager) {}
+  AssetManager(ResourceManager *resourceManager);
   ~AssetManager() { destroy(); }
 
   void destroy();
@@ -107,14 +110,46 @@ public:
 
   Handle<Material> createMaterial();
 
+  template <typename T> void destroy(Handle<T> ref) {
+    // TODO: Wrong, doesn't destroy resource
+    if constexpr (std::is_same_v<T, Mesh>) {
+      m_meshes.destroy(ref);
+      m_dirtyMeshInfo.insert(ref.index);
+    } else if constexpr (std::is_same_v<T, Image>)
+      m_images.destroy(ref);
+    else if constexpr (std::is_same_v<T, EnvMap>)
+      m_envmaps.destroy(ref);
+    else if constexpr (std::is_same_v<T, Material>) {
+      m_materials.destroy(ref);
+      m_dirtyMaterials.insert(ref.index);
+    } else {
+      LOGE("Asset type unrecognized")
+    }
+  }
+
+  void markDirty(Handle<Material> ref) { m_dirtyMaterials.insert(ref.index); }
+
+  bool updateBuffers();
+
   Handle<Mesh> getDefaultMesh();
   Handle<Material> getDefaultMaterial();
+
+private:
+  inline uint64_t ImageHandleToPointer(Handle<Image>) const;
+  GPU_MeshInfo MeshIdxToGPU(uint32_t idx) const;
+  GPU_Material MaterialIdxToGPU(uint32_t idx) const;
 
 private:
   SlotMap<Mesh> m_meshes;
   SlotMap<Image> m_images;
   SlotMap<EnvMap> m_envmaps;
   SlotMap<Material> m_materials;
+
+  Buffer m_meshInfoB;
+  Buffer m_materialB;
+
+  std::set<uint32_t> m_dirtyMeshInfo;
+  std::set<uint32_t> m_dirtyMaterials;
 
   ResourceManager *m_resources;
 };

@@ -69,6 +69,7 @@ public:
   // Getters ----------------
   const TextureDesc &getDesc() const { return m_desc; }
   GLuint getNativeHandle() const { return m_handle; }
+  GLuint64 getPointer() const { return m_gpuPtr; }
   bool isAllocated() const { return m_allocated; }
 
 private:

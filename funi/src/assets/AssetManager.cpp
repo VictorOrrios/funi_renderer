@@ -1,16 +1,28 @@
-#include <funi/assets/AssetManager.hpp>
+#include <cassert>
 #include <filesystem>
+#include <funi/assets/AssetManager.hpp>
+
+AssetManager::AssetManager(ResourceManager *resourceManager)
+    : m_resources(resourceManager),
+      m_meshInfoB(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT),
+      m_materialB(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT) {
+  m_meshInfoB.allocate(sizeof(GPU_MeshInfo) * MAX_ASSETS_MESH);
+  m_materialB.allocate(sizeof(GPU_Material) * MAX_ASSET_MATERIALS);
+}
 
 void AssetManager::destroy() {
   m_meshes.clear();
   m_images.clear();
   m_envmaps.clear();
   m_materials.clear();
+  m_dirtyMeshInfo.clear();
+  m_dirtyMaterials.clear();
+  m_resources = nullptr;
 }
 
-Handle<EnvMap> loadEnvMap(std::string path){
-    LOGE("loadEnvMap TODO")
-    return {};
+Handle<EnvMap> loadEnvMap(std::string path) {
+  LOGE("loadEnvMap TODO")
+  return {};
 }
 
 Handle<Material> AssetManager::createMaterial() {

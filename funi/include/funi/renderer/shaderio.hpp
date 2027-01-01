@@ -23,12 +23,26 @@ struct alignas(16) GPU_Light {
 };
 
 struct alignas(16) GPU_MeshInfo {
-  glm::vec4 minAABB;
-  glm::vec4 maxAABB;
-  uint numVertex;
-  uint numFaces;
+  glm::vec4 minAABB = {0,0,0,0};
+  glm::vec4 maxAABB = {0,0,0,0};
+  uint numVertex = 0;
+  uint numFaces = 0;
   uint vertexOffset = 0;
   uint facesOffset = 0;
+};
+
+struct alignas(16) GPU_Material {
+  glm::vec4 albedo = {1, 0, 1, 0};   // rgb = color
+  glm::vec4 emission = {1, 1, 1, 0}; // rgb = color, a = intensity
+  uint64_t albedoTx;
+  uint64_t normalTx;
+  uint64_t aoTx;
+  uint64_t roughnessTx;
+  uint64_t metalnessTx;
+  uint64_t emissionTx;
+  float roughness = 1.0f;
+  float metalness = 0.0f;
+  uint shading = 0;
 };
 
 struct alignas(16) DrawElementsIndirectCommand {
@@ -41,4 +55,5 @@ struct alignas(16) DrawElementsIndirectCommand {
 
 #define MAX_SCENE_OBJECTS 2048
 #define MAX_SCENE_LIGHTS 2048
-#define MAX_MATERIALS 512
+#define MAX_ASSET_MATERIALS 512
+#define MAX_ASSETS_MESH 64
