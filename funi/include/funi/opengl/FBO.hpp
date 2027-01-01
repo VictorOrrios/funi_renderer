@@ -43,7 +43,7 @@ private:
   void moveFrom(FBO &&other) noexcept;
 
   // Internal textures ----------------
-  bool createInternalTexture(uint attachmentIdx, GLenum format);
+  bool createInternalTexture(uint attachmentIdx, GLenum format, GLuint& handle);
 
 private:
   GLuint m_handle = 0;

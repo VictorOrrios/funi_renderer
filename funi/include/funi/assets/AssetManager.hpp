@@ -1,16 +1,17 @@
 #pragma once
 
-#include "funi/opengl/Buffer.hpp"
-#include "funi/renderer/shaderio.hpp"
-#include <cstdint>
 #include <funi/core/AABB.hpp>
 #include <funi/core/Handle.hpp>
+#include <funi/core/RangeAllocator.hpp>
 #include <funi/core/SlotMap.hpp>
 #include <funi/core/UUID.hpp>
+#include <funi/opengl/Buffer.hpp>
 #include <funi/opengl/Cubemap.hpp>
 #include <funi/opengl/Texture.hpp>
 #include <funi/renderer/ResourceManager.hpp>
+#include <funi/renderer/shaderio.hpp>
 
+#include <cstdint>
 #include <set>
 #include <stb_image.h>
 #include <vector>
@@ -25,13 +26,13 @@ struct Mesh {
   UUID id;
   std::string name;
   std::string path;
-  Handle<VAO> vao;
-  uint numVertex;
-  uint numFaces;
-  AABB aabb;
-  uint numVertexPerFace = 3;
+
+  uint numVertex = 0;
+  uint numIndices = 0;
   uint vertexOffset = 0;
-  uint facesOffset = 0;
+  uint indicesOffset = 0;
+
+  AABB aabb;
 };
 
 enum ImageType : uint8_t {
@@ -112,8 +113,12 @@ public:
 
   template <typename T> void destroy(Handle<T> ref) {
     if constexpr (std::is_same_v<T, Mesh>) {
-      m_resources->destroy(get(ref).vao);
+      Mesh &mesh = get(ref);
+
+      m_vertexAllocator.release(mesh.vertexOffset, mesh.numVertex);
+      m_indexAllocator.release(mesh.indicesOffset, mesh.numIndices);
       m_meshes.destroy(ref);
+
       m_dirtyMeshInfo.insert(ref.index);
     } else if constexpr (std::is_same_v<T, Image>) {
       m_resources->destroy(get(ref).texture);
@@ -147,8 +152,12 @@ private:
   SlotMap<EnvMap> m_envmaps;
   SlotMap<Material> m_materials;
 
-  Buffer m_meshInfoB;
-  Buffer m_materialB;
+  Handle<VAO> m_vao;
+  RangeAllocator m_vertexAllocator;
+  RangeAllocator m_indexAllocator;
+
+  Handle<Buffer> m_meshInfoB;
+  Handle<Buffer> m_materialB;
 
   std::set<uint32_t> m_dirtyMeshInfo;
   std::set<uint32_t> m_dirtyMaterials;

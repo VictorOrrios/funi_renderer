@@ -79,18 +79,19 @@ bool FBO::createColorAttachment(uint attachmentIdx, GLenum format) {
     return false;
   }
 
-  if (!createInternalTexture(attachmentIdx, format))
+  GLuint handle;
+  if (!createInternalTexture(attachmentIdx, format, handle))
     return false;
 
-  return attachColor(attachmentIdx,
-                     m_ownedTextures[attachmentIdx].getNativeHandle());
+  return attachColor(attachmentIdx, handle);
 }
 
 bool FBO::createDepthAttachment(GLenum format) {
-  if (!createInternalTexture(-1, format))
+  GLuint handle;
+  if (!createInternalTexture(-1, format, handle))
     return false;
 
-  return attachDepth(m_ownedTextures[-1].getNativeHandle());
+  return attachDepth(handle);
 }
 
 // Internal Lifetime ----------------
@@ -102,9 +103,10 @@ void FBO::moveFrom(FBO &&other) noexcept {
 }
 
 // Internal textures ----------------
-bool FBO::createInternalTexture(uint attachmentIdx, GLenum format) {
+bool FBO::createInternalTexture(uint attachmentIdx, GLenum format,
+                                GLuint &handle) {
   if (m_ownedTextures.count(attachmentIdx) > 0) {
-    LOGE("Tried creating an attachent that was already created and binded")
+    LOGE("Tried creating an attachment that was already created and bound")
     return false;
   }
 
@@ -116,13 +118,15 @@ bool FBO::createInternalTexture(uint attachmentIdx, GLenum format) {
       .layers = 1,
   };
 
-  m_ownedTextures[attachmentIdx] = desc;
+  auto [it, inserted] = m_ownedTextures.emplace(attachmentIdx, Texture(desc));
 
-  if (!m_ownedTextures[attachmentIdx].allocate()) {
-    m_ownedTextures.erase(attachmentIdx);
+  if (!it->second.allocate()) {
+    m_ownedTextures.erase(it);
     LOGE("Error while allocating texture of FBO")
     return false;
   }
+
+  handle = it->second.getNativeHandle();
 
   return true;
 }

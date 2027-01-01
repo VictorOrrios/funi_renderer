@@ -1,18 +1,22 @@
 #include "funi/core/AABB.hpp"
+#include "funi/renderer/ResourceManager.hpp"
 #include <funi/renderer/shaderio.hpp>
 #include <funi/scene/SceneGraph.hpp>
 
-SceneGraph::SceneGraph(AssetManager *aManager)
-    : m_assetManager(aManager),
-      m_instances(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT),
-      m_lights(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT) {
+SceneGraph::SceneGraph(AssetManager *aManager, ResourceManager *rManager)
+    : m_assetManager(aManager), m_resourceManager(rManager) {
 
   Node root = {
       .type = NODE_TYPE::EMPTY, .name = "Scene root", .enabled = false};
   m_root = m_scene.emplace(root);
 
-  m_instances.allocate(sizeof(GPU_Instance) * MAX_SCENE_OBJECTS);
-  m_lights.allocate(sizeof(GPU_Light) * MAX_SCENE_LIGHTS);
+  m_instances = rManager->createBuffer(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW,
+                                       GL_MAP_WRITE_BIT);
+  m_lights = rManager->createBuffer(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW,
+                                    GL_MAP_WRITE_BIT);
+
+  rManager->get(m_instances).allocate(sizeof(GPU_MeshInfo) * MAX_ASSETS_MESH);
+  rManager->get(m_lights).allocate(sizeof(GPU_Material) * MAX_ASSET_MATERIALS);
 }
 
 SceneGraph::~SceneGraph() { destroy(); }
@@ -25,9 +29,6 @@ void SceneGraph::destroy() {
 
   m_dirtyMeshComp.clear();
   m_dirtyLightComp.clear();
-
-  m_instances.destroy();
-  m_lights.destroy();
 
   m_assetManager = nullptr;
 }

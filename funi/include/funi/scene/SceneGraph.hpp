@@ -1,5 +1,6 @@
 #pragma once
 
+#include "funi/renderer/ResourceManager.hpp"
 #include <funi/assets/AssetManager.hpp>
 #include <funi/core/AABB.hpp>
 #include <funi/core/Handle.hpp>
@@ -79,7 +80,7 @@ struct Node {
 
 class SceneGraph {
 public:
-  SceneGraph(AssetManager *aManager);
+  SceneGraph(AssetManager *aManager, ResourceManager *rManager);
   ~SceneGraph();
 
   void destroy();
@@ -123,11 +124,12 @@ private:
   SlotMap<LightComponent> m_lightComponent;
   NodeID m_root;
 
-  Buffer m_instances;
-  Buffer m_lights;
+  Handle<Buffer> m_instances;
+  Handle<Buffer> m_lights;
 
   std::set<uint32_t> m_dirtyMeshComp;
   std::set<uint32_t> m_dirtyLightComp;
 
   AssetManager *m_assetManager;
+  ResourceManager *m_resourceManager;
 };

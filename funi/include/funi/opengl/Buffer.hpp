@@ -55,6 +55,7 @@ public:
 
   // Allocation ----------------
   bool allocate(size_t size, const void *data = nullptr);
+  bool resize(size_t newSize);
 
   // Upload ----------------
   bool upload(size_t size, const void *data, size_t offset = 0);

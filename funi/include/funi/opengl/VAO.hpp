@@ -1,8 +1,10 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
+#include <limits>
+#include <unordered_map>
 #include <utility>
-#include <vector>
 
 #include <funi/core/Logger.hpp>
 #include <funi/opengl/Buffer.hpp>
@@ -14,11 +16,14 @@ public:
 
 public:
   // Lifetime ----------------
+
   VAO() { glGenVertexArrays(1, &m_vao); }
+
   ~VAO() { destroy(); }
 
   VAO(const VAO &) = delete;
   VAO &operator=(const VAO &) = delete;
+
   VAO(VAO &&other) noexcept { moveFrom(std::move(other)); }
 
   VAO &operator=(VAO &&other) noexcept {
@@ -41,16 +46,21 @@ public:
                            const void *data,
                            AttributeType attrType = AttributeType::FLOAT,
                            GLenum type = GL_FLOAT, GLsizei stride = 0,
-                           size_t offset = 0, bool normalized = false);
+                           size_t attributeOffset = 0, bool normalized = false,
+                           size_t bufferOffset = 0);
 
   // Element buffer ----------------
-  void loadElementBuffer(size_t dataSize, const void *data);
+  void loadElementBuffer(size_t dataSize, const void *data,
+                         size_t bufferOffset = 0);
 
   // Getters ----------------
   GLuint getNativeHandle() const { return m_vao; }
   bool hasElementBuffer() const { return m_hasEBO; }
 
 private:
+  // Internal allocation ----------------
+  bool ensureCapacity(Buffer &buffer, size_t requiredSize);
+
   // Internal lifetime ----------------
   void moveFrom(VAO &&other) noexcept {
     m_vao = std::exchange(other.m_vao, 0);
@@ -64,10 +74,8 @@ private:
 private:
   GLuint m_vao = 0;
 
-  std::vector<Buffer> m_vertexBuffers;
-
-  Buffer m_ebo =
-      Buffer(GL_ELEMENT_ARRAY_BUFFER, GL_STATIC_DRAW, GL_MAP_WRITE_BIT);
+  std::unordered_map<GLuint, Buffer> m_vertexBuffers;
+  Buffer m_ebo{GL_ELEMENT_ARRAY_BUFFER, GL_DYNAMIC_DRAW};
 
   bool m_hasEBO = false;
 };

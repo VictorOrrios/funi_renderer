@@ -3,11 +3,20 @@
 #include <funi/assets/AssetManager.hpp>
 
 AssetManager::AssetManager(ResourceManager *resourceManager)
-    : m_resources(resourceManager),
-      m_meshInfoB(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT),
-      m_materialB(GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT) {
-  m_meshInfoB.allocate(sizeof(GPU_MeshInfo) * MAX_ASSETS_MESH);
-  m_materialB.allocate(sizeof(GPU_Material) * MAX_ASSET_MATERIALS);
+    : m_resources(resourceManager) {
+
+  m_vao = m_resources->createVAO();
+
+  m_meshInfoB = resourceManager->createBuffer(
+      GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT);
+  m_materialB = resourceManager->createBuffer(
+      GL_UNIFORM_BUFFER, GL_DYNAMIC_DRAW, GL_MAP_WRITE_BIT);
+
+
+  resourceManager->get(m_meshInfoB)
+      .allocate(sizeof(GPU_MeshInfo) * MAX_ASSETS_MESH);
+  resourceManager->get(m_materialB)
+      .allocate(sizeof(GPU_Material) * MAX_ASSET_MATERIALS);
 }
 
 void AssetManager::destroy() {
@@ -15,8 +24,13 @@ void AssetManager::destroy() {
   m_images.clear();
   m_envmaps.clear();
   m_materials.clear();
+
+  m_vertexAllocator.clear();
+  m_indexAllocator.clear();
+
   m_dirtyMeshInfo.clear();
   m_dirtyMaterials.clear();
+
   m_resources = nullptr;
 }
 

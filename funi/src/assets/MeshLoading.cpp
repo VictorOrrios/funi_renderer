@@ -35,7 +35,8 @@ bool AssetManager::loadMesh(std::string modelPath,
                             std::vector<Handle<Material>> &materials) {
   Assimp::Importer importer;
   const aiScene *scene =
-      importer.ReadFile(modelPath, aiProcessPreset_TargetRealtime_Quality);
+      importer.ReadFile(modelPath, aiProcessPreset_TargetRealtime_Quality |
+                                       aiProcess_Triangulate);
 
   if (!scene || !scene->mRootNode ||
       (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE)) {
@@ -160,23 +161,54 @@ bool AssetManager::loadMesh(std::string modelPath,
 
   for (unsigned int i = 0; i < scene->mNumMeshes; i++) {
     aiMesh *mesh = scene->mMeshes[i];
+    VAO &vao = m_resources->get(m_vao);
+
     LOGD("Processing mesh: {}", mesh->mName.C_Str());
 
-    auto rVAO = m_resources->createVAO();
-    VAO &vao = m_resources->get(rVAO);
-    vao.bind();
+    // Vertex allocation ----------------
+    auto vertexOffset = m_vertexAllocator.allocate(mesh->mNumVertices);
 
-    vao.loadVertexAttribute(
-        0, 3, mesh->mNumVertices * sizeof(mesh->mVertices[0]), mesh->mVertices);
+    if (!vertexOffset) {
+      LOGE("Failed to allocate vertex range");
+      return false;
+    }
 
-    if (mesh->HasNormals())
+    const size_t vertexOffsetBytes =
+        static_cast<size_t>(*vertexOffset) * sizeof(aiVector3D);
+
+    // Index allocation ----------------
+    const uint32_t numIndices = mesh->mNumFaces * 3;
+    auto indicesOffset = m_indexAllocator.allocate(numIndices);
+
+    if (!indicesOffset) {
+      m_vertexAllocator.release(*vertexOffset, mesh->mNumVertices);
+      LOGE("Failed to allocate index range");
+      return false;
+    }
+
+    const size_t faceOffsetBytes =
+        static_cast<size_t>(*indicesOffset) * sizeof(uint32_t);
+
+    // Positions ----------------
+    vao.loadVertexAttribute(0, 3, mesh->mNumVertices * sizeof(aiVector3D),
+                            mesh->mVertices, VAO::AttributeType::FLOAT,
+                            GL_FLOAT, 0, 0, false, vertexOffsetBytes);
+
+    // Normals ----------------
+    if (mesh->HasNormals()) {
       vao.loadVertexAttribute(1, 3, mesh->mNumVertices * sizeof(aiVector3D),
-                              mesh->mNormals);
+                              mesh->mNormals, VAO::AttributeType::FLOAT,
+                              GL_FLOAT, 0, 0, false, vertexOffsetBytes);
+    }
 
-    if (mesh->HasTangentsAndBitangents())
+    // Tangents ----------------
+    if (mesh->HasTangentsAndBitangents()) {
       vao.loadVertexAttribute(2, 3, mesh->mNumVertices * sizeof(aiVector3D),
-                              mesh->mTangents);
+                              mesh->mTangents, VAO::AttributeType::FLOAT,
+                              GL_FLOAT, 0, 0, false, vertexOffsetBytes);
+    }
 
+    // Texture coordinates ----------------
     if (mesh->HasTextureCoords(0)) {
       std::vector<glm::vec2> texCoords;
       texCoords.reserve(mesh->mNumVertices);
@@ -186,19 +218,34 @@ bool AssetManager::loadMesh(std::string modelPath,
                                mesh->mTextureCoords[0][j].y);
       }
 
-      vao.loadVertexAttribute(3, 2, texCoords.size() * sizeof(glm::vec2),
-                              texCoords.data());
+      vao.loadVertexAttribute(
+          3, 2, texCoords.size() * sizeof(glm::vec2), texCoords.data(),
+          VAO::AttributeType::FLOAT, GL_FLOAT, 0, 0, false,
+          static_cast<size_t>(*vertexOffset) * sizeof(glm::vec2));
     }
 
-    vao.loadElementBuffer(mesh->mNumFaces * sizeof(mesh->mFaces[0]),
-                          mesh->mFaces);
+    // Element buffer ----------------
+    std::vector<uint32_t> indices;
+    indices.reserve(numIndices);
 
-    Mesh meshAsset = {.name = mesh->mName.C_Str(),
-                      .path = modelPath,
-                      .vao = rVAO,
-                      .numVertex = mesh->mNumVertices,
-                      .numFaces = mesh->mNumFaces,
-                      .aabb = calculateAABB(mesh)};
+    for (unsigned int j = 0; j < mesh->mNumFaces; j++) {
+      const aiFace &face = mesh->mFaces[j];
+
+      indices.insert(indices.end(), face.mIndices,
+                     face.mIndices + face.mNumIndices);
+    }
+
+    vao.loadElementBuffer(indices.size() * sizeof(uint32_t), indices.data(),
+                          faceOffsetBytes);
+
+    // Mesh asset ----------------
+    Mesh meshAsset{.name = mesh->mName.C_Str(),
+                   .path = modelPath,
+                   .numVertex = mesh->mNumVertices,
+                   .numIndices = numIndices,
+                   .vertexOffset = *vertexOffset,
+                   .indicesOffset = *indicesOffset,
+                   .aabb = calculateAABB(mesh)};
 
     meshes.push_back(m_meshes.emplace(meshAsset));
     materials.push_back(assimpMaterials[mesh->mMaterialIndex]);

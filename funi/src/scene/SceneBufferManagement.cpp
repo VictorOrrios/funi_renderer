@@ -54,27 +54,30 @@ GPU_Light SceneGraph::LightComponentIdxToGPU(uint32_t idx) const {
 bool SceneGraph::updateBuffers() {
 
   if (m_dirtyMeshComp.size() > 0) {
+    auto &instances = m_resourceManager->get(m_instances);
+
     if (m_dirtyMeshComp.size() == 1) {
       uint32_t idx = *m_dirtyMeshComp.begin();
       GPU_Instance *instanceMap = static_cast<GPU_Instance *>(
-          m_instances.map(idx * sizeof(GPU_Instance), sizeof(GPU_Instance)));
+          instances.map(idx * sizeof(GPU_Instance), sizeof(GPU_Instance)));
       instanceMap[0] = MeshComponentIdxToGPU(idx);
     } else {
-      GPU_Instance *instanceMap =
-          static_cast<GPU_Instance *>(m_instances.map());
+      GPU_Instance *instanceMap = static_cast<GPU_Instance *>(instances.map());
       for (auto &idx : m_dirtyMeshComp)
         instanceMap[idx] = MeshComponentIdxToGPU(idx);
     }
   }
 
   if (m_dirtyLightComp.size() > 0) {
+    auto &lights = m_resourceManager->get(m_lights);
+
     if (m_dirtyLightComp.size() == 1) {
       uint32_t idx = *m_dirtyLightComp.begin();
       GPU_Light *lightMap = static_cast<GPU_Light *>(
-          m_lights.map(idx * sizeof(GPU_Light), sizeof(GPU_Light)));
+          lights.map(idx * sizeof(GPU_Light), sizeof(GPU_Light)));
       lightMap[0] = LightComponentIdxToGPU(idx);
     } else {
-      GPU_Light *lightMap = static_cast<GPU_Light *>(m_lights.map());
+      GPU_Light *lightMap = static_cast<GPU_Light *>(lights.map());
       for (auto &idx : m_dirtyMeshComp)
         lightMap[idx] = LightComponentIdxToGPU(idx);
     }

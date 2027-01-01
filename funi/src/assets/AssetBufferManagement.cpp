@@ -19,9 +19,9 @@ GPU_MeshInfo AssetManager::MeshIdxToGPU(uint32_t idx) const {
         .minAABB = glm::vec4(mesh.aabb.min, 0),
         .maxAABB = glm::vec4(mesh.aabb.max, 0),
         .numVertex = mesh.numVertex,
-        .numFaces = mesh.numFaces,
+        .numIndices = mesh.numIndices,
         .vertexOffset = mesh.vertexOffset,
-        .facesOffset = mesh.facesOffset,
+        .indicesOffset = mesh.indicesOffset,
     };
   }
 }
@@ -51,26 +51,30 @@ GPU_Material AssetManager::MaterialIdxToGPU(uint32_t idx) const {
 bool AssetManager::updateBuffers() {
 
   if (m_dirtyMeshInfo.size() > 0) {
+    auto &meshInfoB = m_resources->get(m_meshInfoB);
+
     if (m_dirtyMeshInfo.size() == 1) {
       uint32_t idx = *m_dirtyMeshInfo.begin();
       GPU_MeshInfo *infoMap = static_cast<GPU_MeshInfo *>(
-          m_meshInfoB.map(idx * sizeof(GPU_MeshInfo), sizeof(GPU_MeshInfo)));
+          meshInfoB.map(idx * sizeof(GPU_MeshInfo), sizeof(GPU_MeshInfo)));
       infoMap[0] = MeshIdxToGPU(idx);
     } else {
-      GPU_MeshInfo *infoMap = static_cast<GPU_MeshInfo *>(m_meshInfoB.map());
+      GPU_MeshInfo *infoMap = static_cast<GPU_MeshInfo *>(meshInfoB.map());
       for (auto &idx : m_dirtyMeshInfo)
         infoMap[idx] = MeshIdxToGPU(idx);
     }
   }
 
   if (m_dirtyMaterials.size() > 0) {
+    auto &materialB = m_resources->get(m_materialB);
+
     if (m_dirtyMaterials.size() == 1) {
       uint32_t idx = *m_dirtyMaterials.begin();
       GPU_Material *infoMap = static_cast<GPU_Material *>(
-          m_materialB.map(idx * sizeof(GPU_Material), sizeof(GPU_Material)));
+          materialB.map(idx * sizeof(GPU_Material), sizeof(GPU_Material)));
       infoMap[0] = MaterialIdxToGPU(idx);
     } else {
-      GPU_Material *infoMap = static_cast<GPU_Material *>(m_materialB.map());
+      GPU_Material *infoMap = static_cast<GPU_Material *>(materialB.map());
       for (auto &idx : m_dirtyMaterials)
         infoMap[idx] = MaterialIdxToGPU(idx);
     }

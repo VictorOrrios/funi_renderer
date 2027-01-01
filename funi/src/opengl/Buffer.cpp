@@ -38,6 +38,66 @@ bool Buffer::allocate(size_t size, const void *data) {
   return true;
 }
 
+bool Buffer::resize(size_t newSize) {
+  if (!m_handle || !m_allocated || m_mapped || newSize == 0) {
+    LOGE("Invalid buffer resize");
+    return false;
+  }
+
+  if (newSize == m_size)
+    return true;
+
+  GLuint newHandle = 0;
+  glGenBuffers(1, &newHandle);
+
+  if (!newHandle) {
+    LOGE("Failed to create replacement buffer");
+    return false;
+  }
+
+  // Allocate new storage
+  glBindBuffer(GL_COPY_WRITE_BUFFER, newHandle);
+
+  if (m_immutable) {
+    glBufferStorage(
+        GL_COPY_WRITE_BUFFER,
+        static_cast<GLsizeiptr>(newSize),
+        nullptr,
+        m_storageFlags
+    );
+  } else {
+    glBufferData(
+        GL_COPY_WRITE_BUFFER,
+        static_cast<GLsizeiptr>(newSize),
+        nullptr,
+        m_usage
+    );
+  }
+
+  // Copy old data into the new buffer
+  const size_t copySize = std::min(m_size, newSize);
+
+  glBindBuffer(GL_COPY_READ_BUFFER, m_handle);
+
+  glCopyBufferSubData(
+      GL_COPY_READ_BUFFER,
+      GL_COPY_WRITE_BUFFER,
+      0,
+      0,
+      static_cast<GLsizeiptr>(copySize)
+  );
+
+  // Replace old buffer
+  GLuint oldHandle = m_handle;
+
+  m_handle = newHandle;
+  m_size = newSize;
+
+  glDeleteBuffers(1, &oldHandle);
+
+  return true;
+}
+
 bool Buffer::upload(size_t size, const void *data, size_t offset) {
   if (!data) {
     LOGE("Empty data pointer");

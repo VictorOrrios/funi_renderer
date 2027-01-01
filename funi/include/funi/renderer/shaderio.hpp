@@ -26,9 +26,9 @@ struct alignas(16) GPU_MeshInfo {
   glm::vec4 minAABB = {0, 0, 0, 0};
   glm::vec4 maxAABB = {0, 0, 0, 0};
   uint numVertex = 0;
-  uint numFaces = 0;
+  uint numIndices = 0;
   uint vertexOffset = 0;
-  uint facesOffset = 0;
+  uint indicesOffset = 0;
 };
 
 struct alignas(16) GPU_Material {
