@@ -20,8 +20,8 @@ bool Texture::allocate() {
     break;
 
   case GL_TEXTURE_2D_ARRAY:
-    glTexStorage3D(m_desc.target, 0, m_desc.format, m_desc.width,
-                   m_desc.height, m_desc.layers);
+    glTexStorage3D(m_desc.target, 0, m_desc.format, m_desc.width, m_desc.height,
+                   m_desc.layers);
     break;
 
   default:
@@ -50,8 +50,8 @@ bool Texture::upload(const void *data, GLenum type) {
   GLenum externalFormat = getLUTFormatInfo(m_desc.format).baseInternalFormat;
 
   if (m_desc.target == GL_TEXTURE_2D) {
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, externalFormat,
-                    type, data);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, externalFormat, type,
+                    data);
   } else if (m_desc.target == GL_TEXTURE_2D_ARRAY) {
     glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, 0, width, height,
                     m_desc.layers, externalFormat, type, data);
@@ -73,4 +73,23 @@ bool Texture::generateMipMaps() {
   glGenerateMipmap(m_desc.target);
 
   return true;
+}
+
+bool Texture::resize(uint32_t width, uint32_t height) {
+  if (!m_handle || width == 0 || height == 0) {
+    LOGE("Invalid texture resize");
+    return false;
+  }
+
+  if (m_desc.width == width && m_desc.height == height && m_allocated) {
+    return true;
+  }
+
+  m_desc.width = width;
+  m_desc.height = height;
+
+  m_allocated = false;
+  m_gpuPtr = 0;
+
+  return allocate();
 }

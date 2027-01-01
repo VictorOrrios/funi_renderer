@@ -59,6 +59,7 @@ public:
   bool allocate();
   bool upload(const void *data, GLenum type);
   bool generateMipMaps();
+  bool resize(uint32_t width, uint32_t height);
 
   // Binding ----------------
   void bind(uint32_t unit) const {

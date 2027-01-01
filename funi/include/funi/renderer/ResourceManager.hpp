@@ -35,6 +35,7 @@ public:
       return nullptr;
     }
   }
+  template <typename T> const T &get(Handle<T> ref) const { get(ref); }
 
   Handle<Buffer> createBuffer(GLenum target, GLenum usage = GL_DYNAMIC_DRAW,
                               GLbitfield storageFlags = 0);
@@ -45,6 +46,24 @@ public:
   Handle<RasterPipeline>
   createRasterPipeline(const char *vname, const char *fname,
                        const std::vector<VertexAttribute> &vertexLayout);
+
+  template <typename T> void destroy(Handle<T> ref) {
+    if constexpr (std::is_same_v<T, Buffer>)
+      return m_buffers.destroy(ref);
+    else if constexpr (std::is_same_v<T, Cubemap>)
+      return m_cubemaps.destroy(ref);
+    else if constexpr (std::is_same_v<T, Texture>)
+      return m_textures.destroy(ref);
+    else if constexpr (std::is_same_v<T, VAO>)
+      return m_VAOs.destroy(ref);
+    else if constexpr (std::is_same_v<T, ComputePipeline>)
+      return m_computes.destroy(ref);
+    else if constexpr (std::is_same_v<T, RasterPipeline>)
+      return m_rasters.destroy(ref);
+    else {
+      LOGE("Resource type unrecognized")
+    }
+  }
 
 private:
   SlotMap<Buffer> m_buffers;

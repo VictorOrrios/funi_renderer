@@ -111,15 +111,17 @@ public:
   Handle<Material> createMaterial();
 
   template <typename T> void destroy(Handle<T> ref) {
-    // TODO: Wrong, doesn't destroy resource
     if constexpr (std::is_same_v<T, Mesh>) {
+      m_resources->destroy(get(ref).vao);
       m_meshes.destroy(ref);
       m_dirtyMeshInfo.insert(ref.index);
-    } else if constexpr (std::is_same_v<T, Image>)
+    } else if constexpr (std::is_same_v<T, Image>) {
+      m_resources->destroy(get(ref).texture);
       m_images.destroy(ref);
-    else if constexpr (std::is_same_v<T, EnvMap>)
+    } else if constexpr (std::is_same_v<T, EnvMap>) {
+      m_resources->destroy(get(ref).texture);
       m_envmaps.destroy(ref);
-    else if constexpr (std::is_same_v<T, Material>) {
+    } else if constexpr (std::is_same_v<T, Material>) {
       m_materials.destroy(ref);
       m_dirtyMaterials.insert(ref.index);
     } else {
