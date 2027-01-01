@@ -5,7 +5,7 @@
 #include <funi/opengl/Texture.hpp>
 
 #include <glad/gl.h>
-#include <vector>
+#include <map>
 
 class FBO {
 public:
@@ -43,11 +43,11 @@ private:
   void moveFrom(FBO &&other) noexcept;
 
   // Internal textures ----------------
-  bool createInternalTexture(GLenum format);
+  bool createInternalTexture(uint attachmentIdx, GLenum format);
 
 private:
   GLuint m_handle = 0;
   uint m_width, m_height;
 
-  std::vector<Texture> m_ownedTextures;
+  std::map<int,Texture> m_ownedTextures;
 };

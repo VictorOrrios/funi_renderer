@@ -47,7 +47,7 @@ bool FBO::isComplete() const {
 // Operations ----------------
 bool FBO::resizeOwnedTextures(uint width, uint height) {
   for (auto &t : m_ownedTextures) {
-    if (!t.resize(width, height)) {
+    if (!t.second.resize(width, height)) {
       LOGE("Error while resizing FBO")
       return false;
     }
@@ -74,17 +74,23 @@ bool FBO::attachDepth(GLuint texture) {
 }
 
 bool FBO::createColorAttachment(uint attachmentIdx, GLenum format) {
-  if (!createInternalTexture(format))
+  if (attachmentIdx < 0) {
+    LOGE("attachmentIdx must be > 0")
+    return false;
+  }
+
+  if (!createInternalTexture(attachmentIdx, format))
     return false;
 
-  return attachColor(attachmentIdx, m_ownedTextures.back().getNativeHandle());
+  return attachColor(attachmentIdx,
+                     m_ownedTextures[attachmentIdx].getNativeHandle());
 }
 
 bool FBO::createDepthAttachment(GLenum format) {
-  if (!createInternalTexture(format))
+  if (!createInternalTexture(-1, format))
     return false;
 
-  return attachDepth(m_ownedTextures.back().getNativeHandle());
+  return attachDepth(m_ownedTextures[-1].getNativeHandle());
 }
 
 // Internal Lifetime ----------------
@@ -96,7 +102,12 @@ void FBO::moveFrom(FBO &&other) noexcept {
 }
 
 // Internal textures ----------------
-bool FBO::createInternalTexture(GLenum format) {
+bool FBO::createInternalTexture(uint attachmentIdx, GLenum format) {
+  if (m_ownedTextures.count(attachmentIdx) > 0) {
+    LOGE("Tried creating an attachent that was already created and binded")
+    return false;
+  }
+
   const TextureDesc desc = {
       .target = GL_TEXTURE_2D,
       .format = format,
@@ -105,10 +116,10 @@ bool FBO::createInternalTexture(GLenum format) {
       .layers = 1,
   };
 
-  m_ownedTextures.emplace_back(desc);
+  m_ownedTextures[attachmentIdx] = desc;
 
-  if (!m_ownedTextures.back().allocate()) {
-    m_ownedTextures.pop_back();
+  if (!m_ownedTextures[attachmentIdx].allocate()) {
+    m_ownedTextures.erase(attachmentIdx);
     LOGE("Error while allocating texture of FBO")
     return false;
   }

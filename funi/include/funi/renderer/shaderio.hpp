@@ -23,8 +23,8 @@ struct alignas(16) GPU_Light {
 };
 
 struct alignas(16) GPU_MeshInfo {
-  glm::vec4 minAABB = {0,0,0,0};
-  glm::vec4 maxAABB = {0,0,0,0};
+  glm::vec4 minAABB = {0, 0, 0, 0};
+  glm::vec4 maxAABB = {0, 0, 0, 0};
   uint numVertex = 0;
   uint numFaces = 0;
   uint vertexOffset = 0;
@@ -45,13 +45,20 @@ struct alignas(16) GPU_Material {
   uint shading = 0;
 };
 
-struct alignas(16) DrawElementsIndirectCommand {
+struct alignas(16) GPU_DrawElementsIndirectCommand {
   uint count;         // = meshInfo[mesh].numFaces
   uint instanceCount; // = visibleCount[mesh]
   uint firstIndex;    // = meshInfo[mesh].facesOffset
   int baseVertex;     // = meshInfo[mesh].vertexOffset
   uint baseInstance;  // = compactedOffset[mesh]
 };
+
+struct GPU_Counter {
+  uint visibleCount;
+  uint writeIndex;
+};
+
+struct GPU_Camera {};
 
 #define MAX_SCENE_OBJECTS 2048
 #define MAX_SCENE_LIGHTS 2048
