@@ -12,7 +12,7 @@ inline uint64_t AssetManager::ImageHandleToPointer(Handle<Image> handle) const {
 GPU_MeshInfo AssetManager::MeshIdxToGPU(uint32_t idx) const {
   auto &mSlot = m_meshes.getSlot(idx);
   if (!mSlot.occupied)
-    return {};
+    return {}; // Invalid
   else {
     auto &mesh = *mSlot.object;
     return {
@@ -22,6 +22,7 @@ GPU_MeshInfo AssetManager::MeshIdxToGPU(uint32_t idx) const {
         .numIndices = mesh.numIndices,
         .vertexOffset = mesh.vertexOffset,
         .indicesOffset = mesh.indicesOffset,
+        .generation = mSlot.generation,
     };
   }
 }
@@ -29,7 +30,7 @@ GPU_MeshInfo AssetManager::MeshIdxToGPU(uint32_t idx) const {
 GPU_Material AssetManager::MaterialIdxToGPU(uint32_t idx) const {
   auto &mSlot = m_materials.getSlot(idx);
   if (!mSlot.occupied)
-    return {};
+    return {}; // Invalid
   else {
     auto &material = *mSlot.object;
     return {
@@ -44,6 +45,7 @@ GPU_Material AssetManager::MaterialIdxToGPU(uint32_t idx) const {
         .roughness = material.roughness,
         .metalness = material.metalness,
         .shading = (uint)material.shading,
+        .generation = mSlot.generation,
     };
   }
 }

@@ -7,8 +7,10 @@ struct alignas(16) GPU_Instance {
   glm::vec4 minAABB;
   glm::vec4 maxAABB;
   uint meshID;
+  uint meshGen;
   uint materialID;
-  uint active;
+  uint materialGen;
+  uint active = 0;
 };
 
 // lightBuffer
@@ -16,7 +18,7 @@ struct alignas(16) GPU_Light {
   glm::vec4 position;  // xyz = pos
   glm::vec4 direction; // xyz = dir
   glm::vec4 color;     // rgb = color, a = intensity
-  uint active;
+  uint active = 0;
   uint type;
   float range;
   float attenuation;
@@ -29,6 +31,7 @@ struct alignas(16) GPU_MeshInfo {
   uint numIndices = 0;
   uint vertexOffset = 0;
   uint indicesOffset = 0;
+  uint generation = std::numeric_limits<std::uint32_t>::max();
 };
 
 struct alignas(16) GPU_Material {
@@ -43,6 +46,7 @@ struct alignas(16) GPU_Material {
   float roughness = 1.0f;
   float metalness = 0.0f;
   uint shading = 0;
+  uint generation = std::numeric_limits<std::uint32_t>::max();
 };
 
 struct alignas(16) GPU_DrawElementsIndirectCommand {
@@ -54,8 +58,8 @@ struct alignas(16) GPU_DrawElementsIndirectCommand {
 };
 
 struct GPU_Counter {
-  uint visibleCount;
-  uint writeIndex;
+  uint visibleCount = 0;
+  uint writeIndex = 0;
 };
 
 struct GPU_Camera {};

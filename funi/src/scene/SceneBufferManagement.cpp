@@ -20,7 +20,9 @@ GPU_Instance SceneGraph::MeshComponentIdxToGPU(uint32_t idx) const {
             .minAABB = glm::vec4(mc.aabb.min, 0),
             .maxAABB = glm::vec4(mc.aabb.max, 0),
             .meshID = mc.mesh.index,
+            .meshGen = mc.mesh.generation,
             .materialID = mc.material.index,
+            .materialGen = mc.material.generation,
             .active = 1};
 }
 
