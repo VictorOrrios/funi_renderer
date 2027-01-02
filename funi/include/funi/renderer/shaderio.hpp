@@ -50,11 +50,11 @@ struct alignas(16) GPU_Material {
 };
 
 struct alignas(16) GPU_DrawElementsIndirectCommand {
-  uint count;         // = meshInfo[mesh].numFaces
-  uint instanceCount; // = visibleCount[mesh]
-  uint firstIndex;    // = meshInfo[mesh].facesOffset
-  int baseVertex;     // = meshInfo[mesh].vertexOffset
-  uint baseInstance;  // = compactedOffset[mesh]
+  uint count = 0;         // = meshInfo[mesh].numIndices
+  uint instanceCount = 0; // = visibleCount[mesh]
+  uint firstIndex = 0;    // = meshInfo[mesh].indicesOffset
+  int baseVertex = 0;     // = meshInfo[mesh].vertexOffset
+  uint baseInstance = 0;  // = compactedOffset[mesh]
 };
 
 struct GPU_Counter {

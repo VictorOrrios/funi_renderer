@@ -26,6 +26,34 @@ private:
   SceneGraph *m_scene;
   ResourceManager *m_resources;
 
+  /*
+      // 1. Frustum culling + visibility counting
+      for(id : instances) {
+          visibility[id] = visible ? 1 : 0;
+          if(visible) atomicAdd(counter[meshID].visibleCount, 1);
+      }
+
+      // 2. Prefix sum (calculate mesh offsets)
+      for(i : meshes)
+          counter[i].baseInstance = exclusivePrefixSum(visibleCount);
+
+      // 3. Instance compaction (group by mesh)
+      for(id : visibleInstances) {
+          dst = counter[meshID].baseInstance +
+                atomicAdd(counter[meshID].writeIndex, 1);
+          instModel[dst] = instances[id].modelWorld;
+          instMaterial[dst] = instances[id].materialID;
+      }
+
+      // 4. Generate indirect draw commands
+      for(i : meshes)
+          drawCommand[i] = buildDrawCommand(meshInfo[i], counter[i]);
+
+      // 5. Geometry pass
+      glMultiDrawElementsIndirect(...);
+
+    */
+
   // Frustrum culling -----------------------
   // --- INPUT
   // Scene object UBO        // GPU_Instance[MAX_SCENE_OBJECTS]
@@ -34,12 +62,15 @@ private:
   Buffer m_visibilitySSBO;   // uint[MAX_SCENE_OBJECTS]
   Buffer m_counterSSBO;      // GPU_Counter[MAX_ASSETS_MESH]
   Buffer m_drawCommandsSSBO; // GPU_DrawElementsIndirectCommand[MAX_ASSETS_MESH]
-  // --- OUTPUT
+  // --- OUTPUT (Binded into global VAO)
   Buffer m_instModelSSBO;    // glm::mat4[MAX_SCENE_OBJECTS]
   Buffer m_instMaterialSSBO; // uint32_t[MAX_SCENE_OBJECTS]
 
   // Geometry pass -----------------------
+  // --- glMultiDrawElementsIndirect
+  // GPU_DrawElementsIndirectCommand (draw command read)
   // --- INPUT
+  // Scena global VAO   // Uses const VERTEX_LAYOUT
   // Scene material UBO // GPU_Material[MAX_ASSET_MATERIALS]
   // Bindless textures  // uint64_t pointer
   Buffer m_camera; // GPU_Camera
